@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深海采矿羽流扩散模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>🌊 深海采矿羽流扩散模拟</h1>
+            <div class="header-actions">
+                <button id="btn-history" class="btn btn-secondary">📊 历史数据</button>
+                <button id="btn-stats" class="btn btn-secondary">📈 统计信息</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="simulation-panel">
+                <div class="canvas-container">
+                    <canvas id="simulationCanvas" width="1000" height="600"></canvas>
+                    <div class="canvas-overlay">
+                        <div class="legend">
+                            <div class="legend-item"><span class="legend-color" style="background: #001a33"></span>深海</div>
+                            <div class="legend-item"><span class="legend-color" style="background: #1a472a"></span>海床</div>
+                            <div class="legend-item"><span class="legend-color" style="background: #8b7355"></span>采矿头</div>
+                            <div class="legend-item"><span class="legend-color" style="background: #a0a0a0"></span>羽流颗粒</div>
+                        </div>
+                        <div class="simulation-info">
+                            <span id="simTime">模拟时间: 0.0s</span>
+                            <span id="particleCount">颗粒数: 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="concentration-bar">
+                    <div class="concentration-gradient"></div>
+                    <div class="concentration-labels">
+                        <span>低浓度</span>
+                        <span>中等浓度</span>
+                        <span>高浓度</span>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="control-panel">
+                <div class="control-section">
+                    <h3>⚙️ 模拟参数</h3>
+                    
+                    <div class="control-group">
+                        <label for="miningRate">采矿速率: <span id="miningRateValue">50</span> kg/s</label>
+                        <input type="range" id="miningRate" min="10" max="200" value="50" step="5">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="currentSpeed">底流速度: <span id="currentSpeedValue">5.0</span> cm/s</label>
+                        <input type="range" id="currentSpeed" min="0" max="30" value="5.0" step="0.5">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="currentDirection">底流方向:</label>
+                        <select id="currentDirection">
+                            <option value="right">→ 向右</option>
+                            <option value="left">← 向左</option>
+                            <option value="both">↔ 双向</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="particleSize">颗粒大小: <span id="particleSizeValue">50</span> μm</label>
+                        <input type="range" id="particleSize" min="10" max="200" value="50" step="10">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="diffusionCoeff">扩散系数: <span id="diffusionCoeffValue">0.5</span> m²/s</label>
+                        <input type="range" id="diffusionCoeff" min="0.1" max="2.0" value="0.5" step="0.1">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="settlingVelocity">沉降速度: <span id="settlingVelocityValue">0.5</span> cm/s</label>
+                        <input type="range" id="settlingVelocity" min="0.1" max="3.0" value="0.5" step="0.1">
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>🎮 模拟控制</h3>
+                    <div class="button-group">
+                        <button id="btn-start" class="btn btn-primary">▶ 开始模拟</button>
+                        <button id="btn-pause" class="btn btn-warning">⏸ 暂停</button>
+                        <button id="btn-reset" class="btn btn-danger">⟲ 重置</button>
+                    </div>
+                    <div class="button-group">
+                        <button id="btn-save" class="btn btn-success">💾 保存数据</button>
+                        <button id="btn-snapshot" class="btn btn-info">📸 快照</button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>📊 实时数据</h3>
+                    <div class="metrics-grid">
+                        <div class="metric">
+                            <span class="metric-label">最大浓度</span>
+                            <span class="metric-value" id="maxConc">0.00</span>
+                            <span class="metric-unit">kg/m³</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">平均浓度</span>
+                            <span class="metric-value" id="avgConc">0.00</span>
+                            <span class="metric-unit">kg/m³</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">羽流面积</span>
+                            <span class="metric-value" id="plumeArea">0.0</span>
+                            <span class="metric-unit">m²</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">扩散范围</span>
+                            <span class="metric-value" id="diffusionRange">0.0</span>
+                            <span class="metric-unit">m</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">沉积速率</span>
+                            <span class="metric-value" id="depositionRate">0.00</span>
+                            <span class="metric-unit">kg/m²/s</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">活跃颗粒</span>
+                            <span class="metric-value" id="activeParticles">0</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <div id="historyModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>📊 历史数据</h2>
+                    <button class="modal-close" onclick="closeModal('historyModal')">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="historyList" class="history-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="statsModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>📈 统计信息</h2>
+                    <button class="modal-close" onclick="closeModal('statsModal')">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="statsContent" class="stats-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="ui.js"></script>
+    <script src="transport_model.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

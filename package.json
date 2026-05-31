@@ -1,0 +1,23 @@
+{
+  "name": "deep-sea-mining-plume-simulator",
+  "version": "2.0.0",
+  "description": "深海采矿羽流扩散模拟 - 工程化版本",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "vite build",
+    "dev:frontend": "vite",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sql.js": "^1.10.3",
+    "cors": "^2.8.5",
+    "ioredis": "^5.3.2",
+    "crypto": "^1.0.1"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
